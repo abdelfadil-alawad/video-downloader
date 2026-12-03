@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>تنزيل فيديو من الإنترنت | عبدالفضيل العوض</title>
+<style>
+:root{--navy:#0b1c3a;--gold:#e2b44a;--card:#13294f;--txt:#f4f1e8;--mut:#b9c3d6}
+*{box-sizing:border-box}
+body{margin:0;background:var(--navy);color:var(--txt);font-family:system-ui,"Segoe UI",Tahoma,Arial,sans-serif;line-height:1.7}
+.wrap{max-width:760px;margin:0 auto;padding:20px 16px 60px}
+h1{color:var(--gold);font-size:1.7rem;margin:.2em 0}
+.card{background:var(--card);border-radius:14px;padding:18px;margin:16px 0}
+label{display:block;margin:10px 0 6px;color:var(--mut)}
+input,select{width:100%;padding:12px;border-radius:10px;border:1px solid #31507f;background:#0b1c3a;color:var(--txt);font-size:1rem}
+input[type=text]{direction:ltr;text-align:left}
+button{background:var(--gold);color:#1a1a1a;border:0;border-radius:10px;padding:12px 18px;font-size:1rem;font-weight:700;cursor:pointer;margin-top:12px}
+button.sec{background:#2a4a7d;color:var(--txt)}
+code,pre{direction:ltr;text-align:left;background:#0b1c3a;border-radius:8px;padding:10px;display:block;overflow-x:auto;white-space:pre-wrap;word-break:break-all;font-size:.9rem}
+ol li{margin:6px 0}
+.note{color:var(--mut);font-size:.9rem}
+footer{text-align:center;color:var(--mut);margin-top:30px;font-size:.9rem}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>⬇️ تنزيل فيديو من الإنترنت</h1>
+<p class="note">يشتغل مع يوتيوب، تيك توك، فيسبوك، انستغرام، تويتر (X)، ومئات المواقع. التنزيل بيتم على جهازك انت، فما في زول بيشوف الرابط.</p>
+
+<div class="card">
+<label for="url">1) الصق رابط الفيديو</label>
+<input id="url" type="text" placeholder="https://..." autocomplete="off">
+<label for="mode">2) الصيغة</label>
+<select id="mode">
+<option value="mp4">فيديو MP4 (الأنسب للجوال والواتساب)</option>
+<option value="best">أعلى جودة ممكنة (يحتاج ffmpeg، بيتثبت تلقائي)</option>
+<option value="mp3">صوت فقط MP3</option>
+</select>
+<button id="mk" type="button">3) جهّز ملف التنزيل</button>
+</div>
+
+<div class="card" id="out" style="display:none">
+<h3>الطريقة الأولى: ملف ويندوز (الأسهل)</h3>
+<ol>
+<li>اضغط الزر تحت وحمّل الملف <b>download-video.bat</b>.</li>
+<li>اضغط عليه مرتين. لو طلع تحذير ويندوز اختار "More info" ثم "Run anyway" (الملف نصي وتقدر تفتحو بالنوتباد وتشوف محتواه).</li>
+<li>أول مرة بيثبّت yt-dlp تلقائي، وبعدها بينزل الفيديو في مجلد <b>Downloads\Videos</b>.</li>
+</ol>
+<button id="dl" type="button">تحميل download-video.bat</button>
+<h3>الطريقة الثانية: أمر جاهز</h3>
+<p class="note">افتح PowerShell أو Terminal والصق الأمر (بعد ما تثبّت yt-dlp بالأمر: <b>winget install yt-dlp.yt-dlp</b>):</p>
+<pre id="cmd"></pre>
+<button class="sec" id="cp" type="button">نسخ الأمر</button>
+</div>
+
+<div class="card">
+<h3>ملاحظات</h3>
+<ul>
+<li>لو الرابط من يوتيوب وطلعت رسالة "Sign in to confirm you're not a bot" أضف للأمر: <code>--cookies-from-browser chrome</code></li>
+<li>على الجوال: التنزيل من هنا مباشرة غير ممكن لأن المواقع بتمنع كدا. من الجوال ارسل الرابط لي في الواتساب وأنا أنزلو ليك لو الموقع سمح.</li>
+<li>نزّل بس الفيديوهات الما عليها حقوق أو الفيديوهات حقتك أو اللي صاحبها سمح بيها.</li>
+</ul>
+</div>
+<footer>صُنعت هذه الأداة لـ عبدالفضيل العوض © 2026 · مبنية على yt-dlp (مفتوح المصدر)</footer>
+</div>
+<script>
+function fmtArgs(mode){
+  if(mode==='mp3') return '-x --audio-format mp3';
+  if(mode==='best') return '-f "bv*+ba/b" --merge-output-format mp4';
+  return '-f "b[ext=mp4]/b"';
+}
+function valid(u){return /^https?:\/\/[^\s"<>^|]+$/i.test(u);}
+var bat='';
+document.getElementById('mk').onclick=function(){
+  var u=document.getElementById('url').value.trim();
+  var mode=document.getElementById('mode').value;
+  if(!valid(u)){alert('الرابط ما صحيح. لازم يبدأ بـ https://');return;}
+  var args=fmtArgs(mode);
+  var out='%USERPROFILE%\\Downloads\\Videos\\%(title).80s.%(ext)s';
+  document.getElementById('cmd').textContent='yt-dlp '+args+' -o "'+out.replace(/%USERPROFILE%/,'$env:USERPROFILE')+'" "'+u+'"';
+  var ub=u.replace(/%/g,'%%');
+  var lines=['@echo off','chcp 65001 >nul','title Video Downloader','set "URL='+ub+'"',
+   'where yt-dlp >nul 2>nul','if errorlevel 1 (','  echo Installing yt-dlp, please wait...','  winget install -e --id yt-dlp.yt-dlp --accept-source-agreements --accept-package-agreements','  echo.','  echo Installed. Close this window and run this file again.','  pause','  exit /b','  )'];
+  if(mode!=='mp4'){lines.push('where ffmpeg >nul 2>nul','if errorlevel 1 (','  echo Installing ffmpeg, please wait...','  winget install -e --id Gyan.FFmpeg --accept-source-agreements --accept-package-agreements','  echo.','  echo Installed. Close this window and run this file again.','  pause','  exit /b','  )');}
+  lines.push('if not exist "%USERPROFILE%\\Downloads\\Videos" mkdir "%USERPROFILE%\\Downloads\\Videos"',
+   'yt-dlp '+args+' -o "'+out.replace(/%/g,'%%').replace('%%USERPROFILE%%','%USERPROFILE%')+'" "%URL%"',
+   'echo.','echo Done. Folder: %USERPROFILE%\\Downloads\\Videos','start "" "%USERPROFILE%\\Downloads\\Videos"','pause');
+  bat=lines.join('\r\n')+'\r\n';
+  document.getElementById('out').style.display='block';
+  document.getElementById('out').scrollIntoView({behavior:'smooth'});
+};
+document.getElementById('dl').onclick=function(){
+  var b=new Blob([bat],{type:'application/octet-stream'});
+  var a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='download-video.bat';
+  document.body.appendChild(a);a.click();a.remove();
+};
+document.getElementById('cp').onclick=function(){
+  var t=document.getElementById('cmd').textContent;
+  if(navigator.clipboard){navigator.clipboard.writeText(t).then(function(){document.getElementById('cp').textContent='تم النسخ ✅';});}
+};
+</script>
+</body>
+</html>
